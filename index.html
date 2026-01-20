@@ -1,0 +1,265 @@
+<style>
+  :root{
+    --bg: #070914;
+    --ink: rgba(255,255,255,.92);
+    --muted: rgba(255,255,255,.55);
+    --glow: rgba(120,180,255,.55);
+    --accent: rgba(255,120,210,.9);
+    --line: rgba(120,180,255,.22);
+  }
+
+  .hz-wrap{
+    background: radial-gradient(1200px 600px at 30% 20%, rgba(120,180,255,.10), transparent 60%),
+                radial-gradient(900px 500px at 70% 60%, rgba(255,120,210,.08), transparent 55%),
+                var(--bg);
+    border-radius: 18px;
+    padding: 18px 18px 10px;
+    margin: 16px 0;
+    color: var(--ink);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hz-header{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .hz-header h2{
+    margin:0;
+    font-weight:700;
+    letter-spacing:.2px;
+    font-size: 20px;
+  }
+  .hz-header .hz-sub{
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 2px;
+  }
+
+  .hz-controls{
+    display:flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items:center;
+    justify-content:flex-end;
+  }
+  .hz-btn{
+    appearance:none;
+    border: 1px solid rgba(255,255,255,.14);
+    background: rgba(255,255,255,.06);
+    color: var(--ink);
+    padding: 8px 10px;
+    border-radius: 12px;
+    font-size: 13px;
+    cursor:pointer;
+    transition: transform .12s ease, background .12s ease, border-color .12s ease;
+    user-select:none;
+  }
+  .hz-btn:hover{ background: rgba(255,255,255,.10); border-color: rgba(255,255,255,.22); }
+  .hz-btn:active{ transform: scale(.98); }
+
+  .hz-stage{
+    position: relative;
+    height: 420px;
+    border-radius: 16px;
+    border: 1px solid rgba(255,255,255,.10);
+    background: rgba(255,255,255,.03);
+    overflow:hidden;
+  }
+
+  canvas#hz-lines{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    pointer-events:none;
+  }
+
+  .hz-star{
+    position:absolute;
+    transform: translate(-50%, -50%);
+    padding: 8px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,.12);
+    background: rgba(0,0,0,.18);
+    color: var(--ink);
+    text-decoration:none;
+    font-size: 13px;
+    white-space: nowrap;
+    box-shadow: 0 0 0 rgba(0,0,0,0);
+    transition: box-shadow .18s ease, transform .18s ease, border-color .18s ease;
+  }
+
+  .hz-star::before{
+    content:"";
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    display:inline-block;
+    margin-right: 8px;
+    background: radial-gradient(circle at 30% 30%, #fff, rgba(120,180,255,.9) 55%, rgba(120,180,255,.2));
+    box-shadow: 0 0 14px var(--glow);
+    vertical-align: middle;
+  }
+
+  .hz-star:hover{
+    border-color: rgba(255,255,255,.26);
+    box-shadow: 0 0 24px rgba(120,180,255,.18), 0 0 40px rgba(255,120,210,.10);
+    transform: translate(-50%, -50%) scale(1.03);
+  }
+
+  .hz-note{
+    margin: 10px 2px 6px;
+    color: var(--muted);
+    font-size: 12.5px;
+    display:flex;
+    gap:10px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .hz-note code{
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.10);
+    padding: 2px 6px;
+    border-radius: 8px;
+    color: rgba(255,255,255,.82);
+  }
+</style>
+
+<div class="hz-wrap">
+  <div class="hz-header">
+    <div>
+      <h2>Constellation Index</h2>
+      <div class="hz-sub">Hover to light the lines. Click a star to open a post.</div>
+    </div>
+    <div class="hz-controls">
+      <button class="hz-btn" id="hz-shuffle">Drift</button>
+      <button class="hz-btn" id="hz-order">Order</button>
+    </div>
+  </div>
+
+  <div class="hz-stage" id="hz-stage">
+    <canvas id="hz-lines"></canvas>
+
+    <!-- Replace these with your own titles/links -->
+    <a class="hz-star" data-order="1" href="https://www.hazelporter.com/2025/12/part-I-moby-dick-and-architecture-of.html">Circling the Whale: Part I</a>
+    <a class="hz-star" data-order="2" href="https://www.hazelporter.com/2025/07/the-common-harmonic-ground-morality-in.html">The Common Harmonic Ground</a>
+    <a class="hz-star" data-order="3" href="https://www.hazelporter.com/2025/05/shelter-as-interface-hearing-world-from.html">Shelter as Interface</a>
+    <a class="hz-star" data-order="4" href="https://www.hazelporter.com/2026/01/when-meaning-moves-and-when-it-freezes.html">Artifacts That Move and Freeze</a>
+    <a class="hz-star" data-order="5" href="https://www.hazelporter.com/2025/06/the-shape-of-perception-in-four-parts-partII.html">The Shape of Perception</a>
+    <a class="hz-star" data-order="6" href="https://www.hazelporter.com/2025/06/an-imagined-dialogue-between-carl-jung.html">An Imagined Dialogue Between Jung and Hofstadter</a>
+    <a class="hz-star" data-order="7" href="https://www.hazelporter.com/2025/04/the-best-possible-outcome-plus.html">The Best Possible Outcome</a>
+    <a class="hz-star" data-order="8" href="https://www.hazelporter.com/2025/01/ophelia-death-of-yin-and-collapse-of.html">Ophelia: The Collapse of Reflection in Hamlet</a>
+  </div>
+
+  <div class="hz-note">
+    <span><code>Drift</code> = random constellation.</span>
+    <span><code>Order</code> = gentle diagonal timeline.</span>
+  </div>
+</div>
+
+<script>
+(function(){
+  const stage = document.getElementById('hz-stage');
+  const stars = Array.from(stage.querySelectorAll('.hz-star'));
+  const canvas = document.getElementById('hz-lines');
+  const ctx = canvas.getContext('2d');
+
+  function resize(){
+    const r = stage.getBoundingClientRect();
+    canvas.width = Math.floor(r.width * devicePixelRatio);
+    canvas.height = Math.floor(r.height * devicePixelRatio);
+    ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+    drawLines();
+  }
+
+  function setPos(el, x, y){
+    el.style.left = x + 'px';
+    el.style.top = y + 'px';
+  }
+
+  function drift(){
+    const r = stage.getBoundingClientRect();
+    const pad = 26;
+    stars.forEach(el=>{
+      const x = pad + Math.random() * (r.width - pad*2);
+      const y = pad + Math.random() * (r.height - pad*2);
+      setPos(el, x, y);
+    });
+    drawLines();
+  }
+
+  function order(){
+    const r = stage.getBoundingClientRect();
+    const pad = 40;
+    const sorted = stars.slice().sort((a,b)=>Number(a.dataset.order)-Number(b.dataset.order));
+    sorted.forEach((el, i)=>{
+      const t = (i+1) / (sorted.length+1);
+      const x = pad + t * (r.width - pad*2);
+      const y = pad + (0.25 + 0.55*Math.sin(t*Math.PI)) * (r.height - pad*2);
+      setPos(el, x, y);
+    });
+    drawLines();
+  }
+
+  function centerOf(el){
+    const rStage = stage.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    return {
+      x: (r.left - rStage.left) + r.width/2,
+      y: (r.top - rStage.top) + r.height/2
+    };
+  }
+
+  function drawLines(hovered=null){
+    const r = stage.getBoundingClientRect();
+    ctx.clearRect(0,0,r.width,r.height);
+
+    // faint starfield specks
+    ctx.globalAlpha = 0.35;
+    for(let i=0;i<90;i++){
+      const x = Math.random()*r.width;
+      const y = Math.random()*r.height;
+      ctx.fillStyle = 'rgba(255,255,255,' + (Math.random()*0.35) + ')';
+      ctx.fillRect(x,y,1,1);
+    }
+    ctx.globalAlpha = 1;
+
+    // connect each star to its 2 nearest neighbors
+    const pts = stars.map(el=>({el, ...centerOf(el)}));
+    pts.forEach(p=>{
+      const others = pts.filter(q=>q!==p)
+        .map(q=>({q, d:(q.x-p.x)**2 + (q.y-p.y)**2}))
+        .sort((a,b)=>a.d-b.d)
+        .slice(0,2)
+        .map(o=>o.q);
+
+      others.forEach(q=>{
+        const isHot = hovered && (p.el===hovered || q.el===hovered);
+        ctx.strokeStyle = isHot ? 'rgba(255,120,210,.45)' : 'rgba(120,180,255,.18)';
+        ctx.lineWidth = isHot ? 1.6 : 1;
+        ctx.beginPath();
+        ctx.moveTo(p.x,p.y);
+        ctx.lineTo(q.x,q.y);
+        ctx.stroke();
+      });
+    });
+  }
+
+  // hover highlighting
+  stars.forEach(el=>{
+    el.addEventListener('mouseenter', ()=>drawLines(el));
+    el.addEventListener('mouseleave', ()=>drawLines());
+  });
+
+  document.getElementById('hz-shuffle').addEventListener('click', drift);
+  document.getElementById('hz-order').addEventListener('click', order);
+
+  window.addEventListener('resize', resize);
+  order();
+  resize();
+})();
+</script>
